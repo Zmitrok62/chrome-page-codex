@@ -7,9 +7,9 @@ async function refresh(action='status',tabId){
     chrome.runtime.sendMessage({action,tabId}),chrome.permissions.contains({origins})
   ]);
   if(n!==seq)return;
-  $('state').textContent=s?(s.ready?'Доступ включён · '+ Math.max(0,Math.ceil((s.until-Date.now())/60000))+' мин':'Подключение…'):'Доступ отключён';
-  $('site').textContent=s?s.host:'Одна вкладка на 10 минут';
-  $('desc').textContent=s?.selected?'Доступно только выделение.':'При смене сайта в этой вкладке доступ сохраняется. Клики и ввод выполняются сразу. Не открывай здесь страницы с секретами.';
+  $('state').textContent=s?(s.ready?'Доступ включён · без таймера':'Подключение…'):'Доступ отключён';
+  $('site').textContent=s?s.host:'Одна вкладка без ограничения времени';
+  $('desc').textContent=s?.selected?'Доступно только выделение до перехода на другую страницу.':'При смене сайта доступ сохраняется. Клики и ввод выполняются сразу. Перед открытием личных данных отключи доступ или закрой вкладку.';
   $('permissions').hidden=granted||!!s;
   $('forget').hidden=!granted||!!s;
   $('notice').textContent=notice||'';

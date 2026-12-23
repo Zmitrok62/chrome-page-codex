@@ -1,6 +1,6 @@
 importScripts('page.js');
 let active=null,notice='',sequence=0;
-const host='local.codex.page_helper',version='1.3.0';
+const host='local.codex.page_helper',version='1.4.0';
 function badge(s){
   chrome.action.setBadgeBackgroundColor({color:'#007768'});
   chrome.action.setBadgeText({text:s});
@@ -9,11 +9,11 @@ function badge(s){
 function stop(reason=''){
   ++sequence;
   const old=active;active=null;notice=reason;
-  if(old){clearTimeout(old.timer);old.port.disconnect()}
+  if(old)old.port.disconnect();
   badge('');
 }
 function ensure(ok,msg){if(!ok)throw new Error(msg)}
-function live(a){ensure(a===active&&Date.now()<a.until,'Доступ закончился.')}
+function live(a){ensure(a===active,'Доступ закончился.')}
 function permitted(url){
   try{
     const u=new URL(url);
@@ -50,7 +50,7 @@ async function exec(a,command,args={}){
 async function request(a,msg){
   live(a);
   const cmd=msg.tool,args=msg.args||{};
-  if(cmd==='page_status')return {site:a.host,mode:a.selected?'selection':'page',version,secondsLeft:Math.floor((a.until-Date.now())/1000)};
+  if(cmd==='page_status')return {connected:true,site:a.host,mode:a.selected?'selection':'page',version,secondsLeft:null};
   if(cmd==='page_read'){
     for(const n of [args.offset??0,args.controlOffset??0])
       ensure(Number.isSafeInteger(n)&&n>=0&&n<=120000,'Некорректное смещение.');
@@ -124,8 +124,7 @@ async function grant(tab,selected){
     ensure(frame?.documentId&&frame.result?.host,frame?.result?.error||'Нет доступа к этой странице.');
     if(sequence!==ticket)return;
     const port=chrome.runtime.connectNative(host);
-    const a=active={tab:tab.id,doc:frame.documentId,rev:0,origin,host:frame.result.host,selected,port,until:Date.now()+600000,ready:false};
-    a.timer=setTimeout(()=>{if(active===a)stop('Прошло 10 минут. Доступ отключён.')},600000);
+    const a=active={tab:tab.id,doc:frame.documentId,rev:0,origin,host:frame.result.host,selected,port,ready:false};
     port.onDisconnect.addListener(()=>{
       const err=chrome.runtime.lastError?.message;
       if(active===a)stop(err||'Связь закрыта. Проверь, не включено ли расширение в другом окне.');
@@ -168,6 +167,6 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
       await grant(tab,false);
     }
     if(m.action==='stop')stop();
-    return {notice,session:active?{host:active.host,ready:active.ready,selected:active.selected,until:active.until}:null}
+    return {notice,session:active?{host:active.host,ready:active.ready,selected:active.selected}:null}
   })().then(reply, e=>reply({notice:e.message}));return true;
 });

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Вкладка для Codex",
-  "description": "Передайте Codex вкладку на 10 минут. Компактное чтение, поиск по тексту и домену, ввод и переходы.",
-  "version": "1.3.0",
+  "description": "Передайте Codex одну вкладку без ограничения времени. Компактное чтение, поиск, ввод и переходы. Отключайте доступ в панели.",
+  "version": "1.4.0",
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "minimum_chrome_version": "127",
   "key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE40JBAvIh/BRGFvxywgsX/56QL5oXukLRR0yXzoYeLio7mHonmfXMoDP06/w+uD8zqkdo8nAXTT8nAtQAu5obAA==",

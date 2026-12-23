@@ -96,7 +96,7 @@ class Bridge {
           case "initialize":
             var version=Get(param,"protocolVersion") as string;
             if(Array.IndexOf(new[]{"2024-11-05","2025-03-26","2025-06-18","2025-11-25"},version)<0)version="2025-11-25";
-            Reply(id,new {protocolVersion=version,capabilities=new{tools=new D()},serverInfo=new{name="chrome_page",version="1.3.0"}});break;
+            Reply(id,new {protocolVersion=version,capabilities=new{tools=new D()},serverInfo=new{name="chrome_page",version="1.4.0"}});break;
           case "ping": Reply(id,new D());break;
           case "tools/list": Reply(id,new {tools=schema});break;
           case "tools/call":

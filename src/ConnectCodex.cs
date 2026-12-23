@@ -7,7 +7,7 @@ using Microsoft.Win32;
 
 static class ConnectCodex {
     const string Key = @"Software\Google\Chrome\NativeMessagingHosts\local.codex.page_helper";
-    const string Title = "Вкладка для Codex 1.3.0";
+    const string Title = "Вкладка для Codex 1.4.0";
     static readonly Encoding Utf8 = new UTF8Encoding(false,true);
     static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Bridge = Path.Combine(Root,"PageBridge.exe");

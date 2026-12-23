@@ -52,6 +52,21 @@ const env=vm.createContext({crypto,Event,InputEvent:Event,URL,HTMLInputElement:I
 env.document.body={ownerDocument:env.document,querySelectorAll:s=>s.startsWith('input,textarea')?[field,password]:s.startsWith('a[href]')?[btn]:[]}
 vm.runInContext('globalThis.window=globalThis;document.defaultView=window;',env)
 env.importScripts=file=>vm.runInContext(source(file),env)
+// Advance only the extension clock. Native messaging and test watchdogs use real time.
+let now=Date.now()
+const timers=new Map()
+env.Date=class extends Date {static now(){return now}}
+env.setTimeout=(fn,ms)=>{
+  if(ms<10000)return setTimeout(fn,ms)
+  const key=Symbol()
+  timers.set(key,{at:now+ms,fn})
+  return key
+}
+env.clearTimeout=key=>{if(!timers.delete(key))clearTimeout(key)}
+function advance(ms){
+  now+=ms
+  for(const [key,t] of timers)if(t.at<=now){timers.delete(key);t.fn()}
+}
 vm.runInContext(source('worker.js'),env)
 const ui=(action,data={})=>new Promise(r=>chrome.runtime.onMessage.fn({action,tabId:11,...data},{id:chrome.runtime.id,url:origin+'popup.html'},r))
 const wait=async verify=>{for(let i=0;i<100;i++){let s=await ui('status');if(verify(s))return s;await new Promise(r=>setTimeout(r,25))}throw Error('timeout')}
@@ -86,15 +101,26 @@ async function run(){
   send('page_read');r=await result()
   send('page_click',{id:r.controls[1].id});assert((await result()).clicked);assert.equal(clicks,1)
   send('page_read');r=await result()
-  const expiry=(await ui('status')).session.until
+  const initialPort=port
+  const stillSharing=async()=>{
+    const session=(await ui('status')).session
+    assert(session?.ready && !('until' in session))
+    assert.equal(port,initialPort)
+    send('page_status')
+    const info=await result()
+    assert.equal(info.connected,true);assert.equal(info.secondsLeft,null)
+  }
+  advance(600001)
+  await stillSharing()
+  send('page_read');r=await result();assert(r.content.includes('Тестовая'))
   tab.url='https://test.invalid/profile';env.location=new URL(tab.url)
   chrome.tabs.onUpdated.fn(11,{status:'loading',url:tab.url},tab)
-  assert.equal((await ui('status')).session.until,expiry)
+  await stillSharing()
   send('page_click',{id:r.controls[1].id});assert((await result()).error);assert.equal(clicks,1)
   shownText='Тариф';send('page_read');r=await result();assert(r.content.includes('Тариф'))
   const before=r.controls[0].id
   chrome.tabs.onUpdated.fn(12,{url:'chrome://settings/'},{id:12})
-  assert.equal((await ui('status')).session.until,expiry)
+  await stillSharing()
   let next
   env.location.assign=u=>{next=u}
   for(const url of ['chrome://settings/','file:///C:/test','javascript:void(0)','https://user:test@other.invalid/']){
@@ -103,7 +129,8 @@ async function run(){
   send('page_navigate',{url:'https://other.invalid/'});assert((await result()).navigationRequested)
   tab.url=next;env.location=new URL(tab.url)
   chrome.tabs.onUpdated.fn(11,{url:tab.url},tab)
-  assert.equal((await ui('status')).session.until,expiry)
+  advance(24*60*60*1000)
+  await stillSharing()
   send('page_status');assert.equal((await result()).site,'other.invalid')
   send('page_focus',{id:before});assert((await result()).error)
   send('page_read',{filter:'подписи'});r=await result();assert.equal(r.controls.length,1)
@@ -115,13 +142,26 @@ async function run(){
   await new Promise(r=>setTimeout(r,200))
   await chrome.contextMenus.onClicked.fn({menuItemId:'selected'},tab)
   await wait(s=>s.session?.ready)
+  advance(600001)
   selection='changed';send('page_read');r=await result();assert.equal(r.content,'abc');assert.equal(r.controls.length,0)
   send('page_click',{label:'Показать'});assert((await result()).error)
   send('page_read',{view:'text',filter:'Тариф'});assert.deepEqual(await result(),{found:false,controls:[]})
   send('page_navigate',{url:'https://test.invalid/'});assert((await result()).error)
   send('page_scroll',{direction:'down'});assert((await result()).error)
   chrome.tabs.onUpdated.fn(11,{status:'loading'},tab);assert(!(await ui('status')).session);await ui('stop')
-  console.log('PASS | MCP + native messaging + isolated page mock: list, status, read, private fields, inactive tab, direct fill, outdated element, direct click, same-origin navigation, expiry, cross-domain navigation, filters, focus, reveal, protected URLs, selection only, revoke')
+  for(const end of [
+    ()=>ui('stop'),()=>chrome.tabs.onRemoved.fn(tab.id),
+    ()=>chrome.permissions.onRemoved.fn({origins:['https://*/*']}),
+    ()=>port.onDisconnect.fn()
+  ]){
+    await new Promise(r=>setTimeout(r,200))
+    await ui('share');await wait(s=>s.session?.ready)
+    advance(86400000)
+    assert((await ui('status')).session?.ready)
+    await end()
+    assert(!(await ui('status')).session)
+  }
+  console.log('PASS | MCP + native messaging + mock Chrome: navigation, 10 min and 24 h simulated, filters, private fields, active tab, stale IDs, selection, stop, tab close, permission revocation, disconnect')
 }
 const timeout=setTimeout(()=>{console.error('timeout');host?.kill();mcp.kill();process.exit(1)},12000)
 run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{clearTimeout(timeout);host?.kill();mcp.kill();process.exit(process.exitCode||0)})
