@@ -1,77 +1,118 @@
 # Chrome Page for Codex
 
-[Русский](#ru) · [English](#en) · [Windows ZIP · 1.4.0](https://github.com/Zmitrok62/chrome-page-codex/raw/refs/heads/main/Chrome-Page-Codex-1.4.0-Windows.zip)
+[Русский](#ru) · [English](#en) · [Скачать для Windows / Download for Windows · 1.4.0][zip]
 
 <a id="ru"></a>
+
 ## Русский
 
-**Передайте Codex одну вкладку Chrome без ограничения времени.** Попросите найти ссылку в выдаче, прочитать нужный абзац, заполнить поиск или выбрать пункт в списке. Расширение работает с текстом и элементами страницы. Скриншоты для этого не нужны.
+Вы выбираете одну вкладку Chrome и пишете в чате Codex, что нужно сделать на странице. Вот пример задания для вкладки с результатами поиска.
 
-Фильтры работают в браузере. Например, при поиске ссылки по домену в чат поступают совпадения. Обычное чтение возвращает до 500 символов и 8 элементов. Для длинных страниц доступны постраничное чтение и режим `full`. Подробнее в [справке по командам](COMMANDS.md).
+> Найди ссылку на сайт производителя, открой её и покажи, где скачать инструкцию.
+
+Codex может читать текст, переходить по ссылкам, прокручивать страницу, вводить поисковые запросы и выбирать пункты в списках. Расширение находит нужные элементы в браузере без скриншотов. Например, если вы ищете ссылку на определённый сайт, Codex может запросить только ссылки на этот сайт.
 
 ### Установка
 
-Понадобятся Windows 10/11 x64, Chrome 127 или новее и настольный Codex с поддержкой MCP. Запустите обе программы под одной учётной записью Windows. Интерфейс расширения и установщика на русском языке.
+Понадобятся Windows 10 или 11 (64-разрядная версия), Chrome 127 или новее и настольное приложение Codex с поддержкой MCP. Запускайте Chrome и Codex на одном компьютере под одной учётной записью Windows.
 
-1. Закройте Codex. [Скачайте архив для Windows](https://github.com/Zmitrok62/chrome-page-codex/raw/refs/heads/main/Chrome-Page-Codex-1.4.0-Windows.zip) и полностью распакуйте в постоянную папку своего профиля.
-2. Запустите `ConnectCodex.exe` от обычного пользователя. Проверьте пути и нажмите **ОК**. Программы в архиве без цифровой подписи. Можно [собрать их самостоятельно](#build).
-3. В Chrome откройте `chrome://extensions/`, включите **Режим разработчика**, нажмите **Загрузить распакованное расширение** и выберите папку `extension`.
-4. Откройте Codex и нужную страницу в Chrome. Нажмите **Alt + Shift + Y → Поделиться страницей**. При первой передаче Chrome запросит доступ к сайтам. Дождитесь значка **ON**.
-5. Проверьте работу на [example.com](https://example.com/) в новом чате Codex.
+1. Закройте Codex. [Скачайте ZIP для Windows][zip] и распакуйте его целиком. Выберите папку, которую не будете перемещать после установки.
+2. Запустите `ConnectCodex.exe` без прав администратора. Проверьте пути и нажмите **ОК**. Программа настроит связь между Chrome и Codex. Если файл настроек Codex уже существует, перед изменением программа сохранит его копию.
+3. Откройте в Chrome `chrome://extensions/`. Включите **Режим разработчика**, нажмите **Загрузить распакованное расширение** и выберите папку `extension` из архива.
+4. Снова запустите Codex.
 
-> Используй chrome_page. Проверь подключение через page_status, прочитай вкладку и назови заголовок и первую ссылку.
+Программы в архиве не подписаны цифровой подписью. При желании их можно [собрать из исходного кода](#build).
 
-### Доступ и отключение
+### Как подключить вкладку
 
-Для переходов между доменами Chrome выдаёт расширению постоянное разрешение на сайты HTTP и HTTPS. Само расширение ограничивает сеанс одной переданной вкладкой. Смена сайта сохраняет доступ. Закрытие вкладки, перезапуск Chrome или разрыв связи завершают сеанс. Для возобновления передайте вкладку заново. Читать можно и в фоне, для действий вкладка должна быть активна в своём окне. Через контекстное меню можно передать только выделенный текст.
+1. Для проверки откройте в Chrome [example.com](https://example.com/).
+2. Нажмите **Alt + Shift + Y** и выберите **Поделиться страницей**. При первом подключении Chrome попросит разрешить доступ ко всем сайтам. Это позволяет продолжать работу, когда вы переходите на другой сайт в той же вкладке.
+3. Когда на значке расширения появится **ON**, откройте новый чат Codex и отправьте пробное задание.
 
-**Клики и ввод выполняются без дополнительных запросов расширения.** Другие программы и чаты того же пользователя Windows могут обращаться к мосту во время сеанса. Прочитанный текст может передаваться модели. Не открывайте в переданной вкладке страницы с секретами. Кнопка **Отключить доступ** завершает сеанс. Чтобы убрать постоянное разрешение Chrome, нажмите **Отозвать доступ к сайтам**.
+> Используй chrome_page. Назови заголовок открытой страницы и прочитай первую ссылку.
+
+В ответе должен быть заголовок **Example Domain**. Теперь вы можете открыть в этой же вкладке нужный сайт и дать Codex следующее задание.
+
+Если нужен только один абзац, выделите его, нажмите правую кнопку мыши и выберите **Разрешить Codex прочитать выделение**. В этом режиме Codex получит только выделенный текст и не сможет нажимать кнопки или вводить данные.
+
+### Как отключить доступ
+
+**Нажмите Alt + Shift + Y → Отключить доступ** или закройте вкладку. Если Chrome перезапустился или связь прервалась, подключите вкладку заново. Разрешение на доступ к сайтам хранится в Chrome отдельно. Чтобы отменить его, после отключения нажмите **Отозвать доступ к сайтам**.
+
+Пока на значке видно **ON**, Codex может читать страницу, даже если вы перешли на другую вкладку. Чтобы Codex мог нажимать кнопки и вводить текст, вернитесь на подключённую вкладку.
+
+**Отключайте доступ перед открытием страниц с личными данными.** Расширение не запрашивает подтверждение каждого действия. Текст страницы может попасть в чат и передаваться модели. Во время сеанса к вкладке также могут обращаться другие чаты Codex и программы, запущенные под той же учётной записью Windows.
+
+[Примеры команд и советы по экономии токенов](COMMANDS.md)
 
 <a id="en"></a>
+
 ## English
 
-**Share one Chrome tab with Codex without a time limit.** Ask Codex to find a link in search results, read a passage, submit a search or select a dropdown option. The extension works with page text and controls without taking screenshots.
+Choose one Chrome tab and tell Codex what you want to do in it. Here’s a task you can try on a search results page.
 
-Filtering runs in the browser. A domain lookup returns matching links. The default read includes up to 500 characters and 8 controls. Use pagination or `view: "full"` for longer pages. See the [MCP tool definitions](src/tools.json) for all 11 tools.
+> Find the manufacturer’s website, open it and show me where to download the manual.
+
+Codex can read text, follow links, scroll, enter search queries and select items from dropdown menus. The extension finds elements in Chrome without taking screenshots. If you need a link to a particular website, Codex can request just the links to that site.
 
 ### Install
 
-Use Windows 10/11 x64, Chrome 127 or later and the Codex desktop app with MCP support. Run both apps under the same Windows account. The installer and extension UI are in Russian.
+You’ll need 64-bit Windows 10 or 11, Chrome 127 or later and the Codex desktop app with MCP support. Run both apps on the same computer under the same Windows account. The installer and extension use Russian labels.
 
-1. Close Codex. [Download the Windows package](https://github.com/Zmitrok62/chrome-page-codex/raw/refs/heads/main/Chrome-Page-Codex-1.4.0-Windows.zip) and extract it to a permanent folder in your user profile.
-2. Run `ConnectCodex.exe` as a regular user. Review the paths and choose **OK**. The executables are unsigned. You can also [build from source](#build).
-3. Open `chrome://extensions/` in Chrome, enable **Developer mode**, choose **Load unpacked** and select the `extension` folder.
-4. Reopen Codex. In Chrome, open [example.com](https://example.com/), press **Alt + Shift + Y** and choose **Поделиться страницей** (Share page). Chrome requests site access on first use. Look for **ON**.
-5. Start a new Codex chat and try this prompt.
+1. Close Codex. [Download the Windows ZIP][zip] and extract the entire archive to a folder you can leave in place.
+2. Run `ConnectCodex.exe` as a regular user. Check the paths and click **OK**. The installer connects Chrome to Codex and backs up any existing Codex configuration before editing it.
+3. Open `chrome://extensions/` in Chrome. Enable **Developer mode**, click **Load unpacked** and select the extracted `extension` folder.
+4. Reopen Codex.
 
-> Use chrome_page. Check page_status, read the shared tab and tell me its title and first link.
+The executables are unsigned. You can also [build them from source](#build).
 
-### Access and privacy
+### Connect a tab
 
-Chrome grants persistent HTTP and HTTPS site access so the tab can navigate across domains. The extension limits each session to the shared tab. Sharing continues across websites. Closing the tab, restarting Chrome or losing the bridge connection ends the session. Share the tab again to reconnect. Reading can work in the background. Actions require the tab to be active in its window. Use the context menu to share only selected text.
+1. Open [example.com](https://example.com/) in Chrome.
+2. Press **Alt + Shift + Y** and select **Поделиться страницей** (Share page). The first time you connect, Chrome asks for permission to access all websites. This lets you follow links to other sites in the same tab without reconnecting.
+3. When the extension icon shows **ON**, start a new Codex chat and send the following request.
 
-**The extension does not prompt again for clicks or typing.** Other processes and chats under the same Windows account can use the bridge during a session. Text read from a page may be sent to the model. Keep sensitive pages out of the shared tab. Choose **Отключить доступ** (Stop sharing) to end a session, then **Отозвать доступ к сайтам** (Revoke site access) to remove Chrome's persistent permission.
+> Use chrome_page. Tell me the page title and the text of the first link.
+
+The title should be **Example Domain**. You can now open another website in the same tab and give Codex your next task.
+
+To share just one paragraph, select it, right-click and choose **Разрешить Codex прочитать выделение** (Let Codex read the selection). In this mode, Codex receives only the selected text and cannot click or type.
+
+### Stop sharing
+
+**Press Alt + Shift + Y → Отключить доступ** (Stop sharing) or close the tab. If Chrome restarts or the connection drops, share the tab again. Chrome stores the site permission separately. To revoke it, stop sharing and click **Отозвать доступ к сайтам** (Revoke site access).
+
+While the icon shows **ON**, Codex can read the page even if you switch to another tab. Switch back to the shared tab to let Codex click or type.
+
+**Stop sharing before opening sensitive information.** The extension does not ask for confirmation before each action. Page text may be included in the chat and sent to the model. Other Codex chats and programs running under the same Windows account can also access the shared tab during the session.
+
+[Examples and token-saving tips](COMMANDS.md#en) · [All 11 MCP tools](src/tools.json)
 
 <a id="build"></a>
+
 ## Сборка и удаление / Build and uninstall
 
-Мост использует Chrome Native Messaging, именованный канал Windows и MCP через стандартные потоки. Сетевой порт не открывается. Для сборки запустите в PowerShell из корня проекта следующую команду.
+`PageBridge.exe` связывает расширение Chrome с Codex через MCP. Программа работает на компьютере пользователя и не открывает сетевой порт. Для сборки нужен компилятор .NET Framework 4.x. В корневой папке проекта откройте PowerShell и выполните команду ниже.
 
-The bridge uses Chrome Native Messaging, a Windows named pipe and MCP over stdio. It opens no network port. Build with the .NET Framework 4.x compiler from the repository root in PowerShell.
+`PageBridge.exe` connects the Chrome extension to Codex using MCP. It runs locally without opening a network port. To build both executables with the .NET Framework 4.x compiler, run this command in PowerShell from the project root.
 
 ```powershell
 .\src\build.ps1
 ```
 
-Для удаления закройте Codex, удалите расширение и только указанные ниже записи, если они относятся к этой установке. Затем удалите папку. При изменении существующего файла настроек установщик сохраняет рядом резервную копию.
+**Удаление.** Закройте Codex и удалите расширение в Chrome. Удалите из настроек Codex и реестра Windows только перечисленные ниже записи, если они относятся к этой установке. Затем удалите папку с программой.
 
-To uninstall, close Codex, remove the extension and remove only the entries below if they belong to this installation. Then delete the folder. The installer backs up an existing configuration before editing it.
+**Uninstall.** Close Codex and remove the extension from Chrome. Remove only the entries below if they belong to this installation. Then delete the installation folder.
 
-- Codex — `[mcp_servers.chrome_page]` in `%USERPROFILE%\.codex\config.toml` or `%CODEX_HOME%\config.toml`.
-- Chrome — `HKCU\Software\Google\Chrome\NativeMessagingHosts\local.codex.page_helper` → `native.json`.
+| Программа / App | Файл или раздел реестра / File or registry key | Что удалить / Entry to remove |
+|---|---|---|
+| Codex | `%USERPROFILE%\.codex\config.toml` или / or `%CODEX_HOME%\config.toml` | `[mcp_servers.chrome_page]` |
+| Chrome | `HKCU\Software\Google\Chrome\NativeMessagingHosts` | `local.codex.page_helper` |
 
 **SHA-256 · Chrome-Page-Codex-1.4.0-Windows.zip**
 
 ```text
 8739d51e99f7ec90926191f8b7409ead82e6323f6f54dfbf4e85ecd2483d2665
 ```
+
+[zip]: https://github.com/Zmitrok62/chrome-page-codex/raw/refs/heads/main/Chrome-Page-Codex-1.4.0-Windows.zip
