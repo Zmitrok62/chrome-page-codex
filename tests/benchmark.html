@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Benchmark</title><body>
+<script src="../extension/page.js"></script><script src="benchmark.js"></script>
+<script>
+const data=benchmarkPage();
+const pre=document.createElement('pre');
+pre.textContent=JSON.stringify(data);
+document.body.replaceChildren(pre);
+</script>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Тест вкладки</title>
+<body>
+<form id="search" role="search" action="https://example.invalid/" target="_blank">
+<input type="search"><button>Найти</button>
+</form>
+<input type="text"><input type="password" value="sensitive"><input type="hidden" value="hidden">
+<div contenteditable="true" aria-label="Редактор">private text</div>
+<select aria-label="Цвет"><option>Красный</option><option>Синий</option></select>
+<a href="https://other.invalid/" target="_blank">Другая страница</a>
+<div id="shadow"></div>
+<iframe srcdoc="<button>Во фрейме</button>"></iframe>
+<p id="report">Waiting</p>
+<script src="../extension/page.js"></script>
+<script>
+window.onload=()=>{
+const status=document.querySelector('#report');
+try{
+  const form=document.querySelector('form'),input=form.querySelector('input'),link=document.querySelector('a');
+  const assert=(ok,message)=>{if(!ok)throw Error(message)};
+  document.querySelector('#shadow').attachShadow({mode:'open'}).innerHTML='<button>Внутри</button>';
+  const call=(cmd,data={})=>pageTask(cmd,{...data,origin:location.origin});
+  const run=(cmd,data)=>{const r=call(cmd,data);assert(!r.error,r.error);return r};
+  const get=label=>{
+    const r=run('read',{filter:label});
+    assert(r.controls.length===1,'controls '+label+': '+JSON.stringify(r.controls));
+    return r.controls[0].id;
+  };
+  const act=(label,mode,args)=>run('execute',{id:get(label),mode,...args});
+  run('init',{selected:false});
+  const read=run('read');
+  assert(!JSON.stringify(read).match(/private text|sensitive|hidden/),'private text');
+  get('Поле без подписи');get('Во фрейме');get('Внутри');
+  const query='онлайн декодер qr кода';
+  assert(act('Поиск','fill',{text:query}).matched&&input.value===query,'search');
+  let submits=0,target;
+  form.onsubmit=e=>{e.preventDefault();submits++;target=form.target};
+  act('Поиск','press',{key:'Enter',submit:true});
+  assert(submits===1&&target==='_self'&&form.target==='_blank','submit');
+  input.onkeydown=()=>form.requestSubmit();
+  act('Поиск','press',{key:'Enter',submit:true});
+  assert(submits===2,'duplicate submit');
+  input.onkeydown=null;
+  assert(act('Поиск','fill',{text:query,submitSearch:true}).submitRequested&&submits===3,'combined search');
+  input.oninput=()=>form.requestSubmit();
+  act('Поиск','fill',{text:'ещё один запрос',submitSearch:true});
+  assert(submits===4,'input already submitted');
+  input.oninput=null;
+  assert(call('execute',{id:get('Поле без подписи'),mode:'fill',text:'не вводить',submitSearch:true}).error,'search only');
+  assert(!document.querySelector('input[type=text]').value,'non-search field changed');
+  act('Цвет','select',{option:'Синий'});
+  assert(document.querySelector('select').selectedIndex===1,'select');
+  assert(act('Редактор','fill',{text:'Привет'}).matched,'edit');
+  let hovered=false;
+  link.onmouseenter=()=>{hovered=true};
+  link.onclick=e=>{e.preventDefault();target=link.target};
+  act('other.invalid','hover');assert(hovered,'hover');
+  target='';act('other.invalid','click');
+  assert(target==='_self'&&link.target==='_blank','link');
+  const id=get('other.invalid');link.href='https://changed.invalid/';
+  assert(call('execute',{id,mode:'click'}).error,'stale link');
+  document.body.style.height='3000px';
+  assert(run('scroll',{direction:'bottom'}).scrollY>0,'scroll');
+  assert(run('scroll',{direction:'top'}).scrollY===0,'top');
+  const fixture=document.createElement('section');
+  fixture.innerHTML='<a href="https://master-qr.ru.invalid/">master-qr.ru</a><a href="https://notmaster-qr.ru/">Другой сайт</a><a href="https://search.invalid/">Следующая страница</a><button>Купить</button><button>Купить</button>';
+  document.body.append(fixture);
+  const miss=run('read',{domain:'master-qr.ru'});
+  assert(!miss.controls.length&&miss.nextPage.label==='Следующая страница'&&!miss.content,'exact host');
+  assert(run('read',{view:'controls',exact:'Купить',limit:2}).controls.length===2,'ambiguous labels');
+  const paragraph=document.createElement('p');
+  paragraph.textContent='тест '.repeat(190)+'Первое совпадение '+'текст '.repeat(100)+'Второе совпадение';
+  document.body.append(paragraph);
+  const sub=document.createElement('a');sub.href='https://sub.master-qr.ru/';sub.textContent='Декодер';fixture.append(sub);
+  const hit=run('read',{domain:'master-qr.ru'});
+  assert(hit.controls.length===1&&hit.controls[0].site==='sub.master-qr.ru'&&!hit.nextPage&&!hit.content,'subdomain');
+  const small=run('read');
+  assert(small.controls.length===8&&small.nextControlOffset===8&&small.content.length===500&&small.nextOffset===500,'defaults');
+  const page2=run('read',{controlOffset:8,limit:2});
+  assert(page2.controls.length===2&&!page2.content,'controls only');
+  const large=run('read',{view:'full'});
+  assert(large.content.startsWith(small.content)&&large.controls[8].label===page2.controls[0].label,'full');
+  assert(run('read',{offset:500}).content===large.content.slice(500),'text paging');
+  const found=run('read',{view:'text',filter:'СОВПАДЕНИЕ'});
+  assert(found.content.includes('Первое')&&found.nextOffset&&!found.controls&&found.content.length<=320,'snippet');
+  const again=run('read',{view:'text',filter:'совпадение',offset:found.nextOffset});
+  assert(again.content.includes('Второе')&&!again.nextOffset,'next snippet');
+  assert(!run('read',{view:'text',filter:'private text'}).found,'editor hidden');
+  assert(run('read',{view:'links'}).controls.every(c=>c.site),'links only');
+  status.textContent='PASS DOM';
+}catch(e){status.textContent='FAIL '+e.stack}
+};
+</script></body></html>

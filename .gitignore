@@ -1,0 +1,7 @@
+*.exe
+*.bak
+*.tmp
+*.pdb
+.vs/
+.codex/
+__pycache__/

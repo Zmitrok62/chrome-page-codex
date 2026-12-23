@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Вкладка для Codex</title>
+<style>
+*{box-sizing:border-box}body{width:344px;background:#f5f6f2;color:#182a2c;margin:0;padding:19px;font:14px/1.45 "Segoe UI",sans-serif}header{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650}header img{width:31px}section{margin:17px 0 12px;border:1px solid #dfe4de;border-radius:14px;background:white;padding:15px}p{margin:5px 0;color:#46595a}strong{font-size:15px;overflow-wrap:anywhere}button{width:100%;border:0;border-radius:10px;padding:12px 9px;margin:4px 0;background:#00695c;font:600 14px "Segoe UI";color:white;cursor:pointer}button:hover{filter:brightness(.91)}button.alt{color:#752912;background:#ffe4d7}footer{margin-top:11px;color:#52686a;font-size:12px}#state{color:#007361;font-weight:bold;font-size:12px;margin-bottom:6px}#notice{color:#8f331c;overflow-wrap:anywhere}kbd{font:12px monospace}bdi{unicode-bidi:isolate}
+#forget{background:none;color:#00695c;padding:4px;text-align:left;font-size:12px}#tip{color:#943b23}
+</style></head>
+<body><header><img src="48.png" alt="">Вкладка для Codex</header>
+<section><div id="state"></div><strong id="site"></strong><p id="desc"></p><p id="notice"></p></section>
+
+<p id="tip" role="status"></p><p id="permissions">При первой передаче Chrome запросит доступ ко всем сайтам. Расширение использует его только в переданной вкладке. Разрешение хранится до отзыва.</p><button id="forget" hidden>Отозвать доступ к сайтам</button>
+<button id="share">Поделиться страницей</button><button class="alt" id="stop" hidden>Отключить доступ</button>
+<footer>Открыть панель · <kbd>Alt + Shift + Y</kbd><p>Чтобы дать доступ только к фрагменту, выдели текст и нажми правой кнопкой мыши.</p></footer>
+<script src="popup.js"></script></body></html>

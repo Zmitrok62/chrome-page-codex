@@ -1,0 +1,9 @@
+{
+  "name": "local.codex.page_helper",
+  "description": "Local connection for Chrome and Codex",
+  "path": "PageBridge.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://jdhgdfbhjefoangfiacpcjnnjdipbkgb/"
+  ]
+}
